@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bandwidth WebRTC Proto</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; }
+        video, audio { margin-bottom: 10px; background-color: #f0f0f0; }
+        input, button { padding: 8px; margin-right: 5px; }
+        .container { max-width: 500px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>WebRTC + Bandwidth Voice</h1>
+
+        <div>
+            <h2>Local Audio</h2>
+            <audio id="localAudio" controls muted playsinline></audio>
+        </div>
+        <div>
+            <h2>Remote Audio (from PSTN)</h2>
+            <audio id="remoteAudio" controls playsinline></audio>
+        </div>
+
+        <hr>
+
+        <div>
+            <input type="text" id="phoneNumber" placeholder="E.g., +15551234567">
+            <button id="callButton">Call</button>
+            <button id="hangupButton" disabled>Hang Up</button>
+        </div>
+
+        <div id="status">Not connected</div>
+    </div>
+
+    <script src="client.js"></script>
+    <!--
+        Remember to replace 'client.js' with the actual path if it's in a subdirectory.
+        This basic HTML structure can be expanded with more UI elements and styling.
+    -->
+</body>
+</html>
