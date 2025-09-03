@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WebRTC Client</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="phone">
+        <div id="config">
+            <h2>Configuration</h2>
+            <input type="text" id="sip-uri" placeholder="SIP URI (e.g., sip:user@domain)">
+            <input type="password" id="sip-password" placeholder="Password">
+            <input type="text" id="ws-server" placeholder="WebSocket Server (e.g., wss://server:port)">
+            <button id="connect">Connect</button>
+            <button id="disconnect" disabled>Disconnect</button>
+        </div>
+        <div id="call-controls">
+            <h2>Call</h2>
+            <input type="text" id="call-uri" placeholder="SIP URI to call">
+            <button id="call" disabled>Call</button>
+            <button id="hangup" disabled>Hangup</button>
+            <button id="mute" disabled>Mute</button>
+        </div>
+        <div id="debug">
+            <h2>Debug Output</h2>
+            <textarea id="log" rows="10" readonly></textarea>
+        </div>
+        <audio id="remote-audio" autoplay></audio>
+        <audio id="local-audio" muted="muted"></audio>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jssip/3.9.0/jssip.min.js"></script>
+    <script src="client.js"></script>
+</body>
+</html>
