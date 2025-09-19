@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WebRTC Client</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div id="phone">
+        <div id="config">
+            <h2>Configuration</h2>
+            <div class="input-group">
+                <input type="text" id="sip-uri" placeholder="SIP URI (e.g., sip:user@domain)">
+            </div>
+            <div class="input-group">
+                <input type="password" id="sip-password" placeholder="Password">
+            </div>
+            <div class="input-group">
+                <input type="text" id="ws-server" placeholder="WebSocket Server (e.g., wss://server:port)">
+            </div>
+            <div class="button-group">
+                <button id="connect"><i class="fas fa-power-off"></i> Connect</button>
+                <button id="disconnect" disabled><i class="fas fa-power-off"></i> Disconnect</button>
+            </div>
+        </div>
+        <div id="call-controls">
+            <h2>Call</h2>
+            <div id="status-display">Idle</div>
+            <div class="input-group">
+                <input type="text" id="call-uri" placeholder="SIP URI to call">
+            </div>
+            <div class="button-group">
+                <button id="call" disabled><i class="fas fa-phone"></i></button>
+                <button id="hangup" disabled><i class="fas fa-phone-slash"></i></button>
+                <button id="mute" disabled><i class="fas fa-microphone"></i></button>
+            </div>
+        </div>
+        <div id="debug">
+            <h2>Debug Output</h2>
+            <textarea id="log" rows="10" readonly></textarea>
+        </div>
+        <audio id="remote-audio" autoplay></audio>
+        <audio id="local-audio" muted="muted"></audio>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jssip/3.9.0/jssip.min.js"></script>
+    <script src="client.js"></script>
+</body>
+</html>
