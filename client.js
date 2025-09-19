@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const logTextArea = document.getElementById('log');
     const remoteAudio = document.getElementById('remote-audio');
     const localAudio = document.getElementById('local-audio');
+    const statusDisplay = document.getElementById('status-display');
 
     let ua;
     let session;
@@ -21,6 +22,11 @@ document.addEventListener('DOMContentLoaded', () => {
     function log(message) {
         logTextArea.value += message + '\n';
         logTextArea.scrollTop = logTextArea.scrollHeight;
+    }
+
+    // Update status display
+    function updateStatus(text) {
+        statusDisplay.textContent = text;
     }
 
     // Update UI state based on connection and call status
@@ -37,10 +43,15 @@ document.addEventListener('DOMContentLoaded', () => {
         sipUriInput.disabled = isConnected;
         sipPasswordInput.disabled = isConnected;
         wsServerInput.disabled = isConnected;
+
+        if (!isConnected) {
+            updateStatus('Disconnected');
+        }
     }
 
     // Connect to the WebSocket server
     connectButton.addEventListener('click', () => {
+        updateStatus('Connecting...');
         const socket = new JsSIP.WebSocketInterface(wsServerInput.value);
         const configuration = {
             sockets: [socket],
@@ -54,17 +65,19 @@ document.addEventListener('DOMContentLoaded', () => {
         // Event handlers for UA
         ua.on('connected', () => {
             log('Connected to WebSocket server');
-            updateUI();
+            updateStatus('Registering...');
         });
 
         ua.on('disconnected', () => {
             log('Disconnected from WebSocket server');
             ua = null;
             updateUI();
+            updateStatus('Disconnected');
         });
 
         ua.on('registered', () => {
             log('Registered successfully');
+            updateStatus('Registered');
             updateUI();
         });
 
@@ -72,19 +85,23 @@ document.addEventListener('DOMContentLoaded', () => {
             log('Unregistered');
             ua = null;
             updateUI();
+            updateStatus('Disconnected');
         });
 
         ua.on('registrationFailed', (e) => {
             log(`Registration failed: ${e.cause}`);
             ua = null;
             updateUI();
+            updateStatus(`Registration Failed`);
         });
 
         ua.on('newRTCSession', (e) => {
             session = e.session;
             log(`Incoming call from ${session.remote_identity.uri}`);
+            updateStatus(`Incoming Call from ${session.remote_identity.uri.user}`);
 
-            // Answer incoming call automatically
+            // Answer incoming call automatically for now
+            // In a real app, you'd want to prompt the user
             session.answer({
                 mediaConstraints: { audio: true, video: false }
             });
@@ -105,20 +122,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Make a call
     callButton.addEventListener('click', () => {
         const options = {
-            eventHandlers: {
-                progress: (e) => log('Call is in progress'),
-                failed: (e) => {
-                    log(`Call failed: ${e.cause}`);
-                    session = null;
-                    updateUI();
-                },
-                ended: (e) => {
-                    log(`Call ended: ${e.cause}`);
-                    session = null;
-                    updateUI();
-                },
-                confirmed: (e) => log('Call confirmed')
-            },
+            eventHandlers: {},
             mediaConstraints: { audio: true, video: false }
         };
 
@@ -137,16 +141,19 @@ document.addEventListener('DOMContentLoaded', () => {
     muteButton.addEventListener('click', () => {
         if (!session) return;
 
-        if (isMuted) {
+        const muteIcon = muteButton.querySelector('i');
+        if (isMuted) { // currently muted, action is to unmute
             session.unmute({ audio: true });
             isMuted = false;
-            muteButton.textContent = 'Mute';
+            muteIcon.className = 'fas fa-microphone'; // now unmuted, icon shows current state (no slash)
             log('Call unmuted');
-        } else {
+            updateStatus('Connected');
+        } else { // currently unmuted, action is to mute
             session.mute({ audio: true });
             isMuted = true;
-            muteButton.textContent = 'Unmute';
+            muteIcon.className = 'fas fa-microphone-slash'; // now muted, icon shows current state (slash)
             log('Call muted');
+            updateStatus('Muted');
         }
     });
 
@@ -157,23 +164,35 @@ document.addEventListener('DOMContentLoaded', () => {
                 log('Remote stream added');
                 remoteAudio.srcObject = event.stream;
             };
-            e.peerconnection.onremovestream = () => {
-                log('Remote stream removed');
-                remoteAudio.srcObject = null;
-            };
+        });
+
+        session.on('progress', () => {
+            log('Call is in progress');
+            updateStatus('Ringing...');
+        });
+
+        session.on('confirmed', () => {
+            log('Call confirmed');
+            updateStatus('Connected');
         });
 
         session.on('ended', () => {
             log('Session ended');
             session = null;
             updateUI();
+            updateStatus('Call Ended');
+            setTimeout(() => updateStatus('Registered'), 2000); // Revert to registered status
         });
 
         session.on('failed', (e) => {
             log(`Session failed: ${e.cause}`);
             session = null;
             updateUI();
+            updateStatus(`Call Failed`);
+            setTimeout(() => updateStatus('Registered'), 2000);
         });
+
+        updateUI();
     }
 
     updateUI();
